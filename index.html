@@ -2,238 +2,156 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <title>System Faktur | The North Grip Lumber</title>
+    <title>Panel Faktur | The North Grip Lumber</title>
     <style>
         :root {
-            --forest-dark: #1b2e1b;
-            --forest-green: #2d5a27;
-            --wood-brown: #5d4037;
-            --paper-beige: #fdfaf6;
-            --accent: #d4a373;
+            --forest: #1b2e1b;
+            --wood: #5d4037;
+            --paper: #f9f7f2;
+            --accent: #2d5a27;
         }
 
-        body {
-            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
-            background-color: #2c3e50;
-            color: #333;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #222; color: #333; margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center; }
 
         /* PANEL STEROWANIA */
         .no-print {
-            background: #fff;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            margin-bottom: 30px;
-            width: 100%;
-            max-width: 900px;
-            border-left: 8px solid var(--forest-green);
+            background: #fff; padding: 20px; border-radius: 10px; margin-bottom: 20px;
+            width: 100%; max-width: 1000px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
         }
-
-        .controls-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        input, select {
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 14px;
-        }
-
-        .btn {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            text-transform: uppercase;
-            transition: 0.3s;
-        }
-
-        .btn-add { background: var(--forest-green); color: white; }
-        .btn-print { background: var(--wood-brown); color: white; width: 100%; margin-top: 10px; }
-        .btn:hover { opacity: 0.8; transform: translateY(-2px); }
+        .ctrl-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 15px; }
+        input, select, textarea { padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box; }
+        label { font-size: 12px; font-weight: bold; color: var(--forest); display: block; margin-bottom: 4px; }
+        .btn { padding: 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; text-transform: uppercase; }
+        .btn-add { background: var(--accent); color: white; }
+        .btn-print { background: var(--wood); color: white; width: 100%; font-size: 16px; margin-top: 10px; }
 
         /* ARKUSZ FAKTURY */
-        .invoice-paper {
-            background: var(--paper-beige);
-            width: 210mm;
-            min-height: 297mm;
-            padding: 25mm;
-            box-shadow: 0 0 20px rgba(0,0,0,0.5);
-            box-sizing: border-box;
-            position: relative;
-            border: 1px solid #dcdcdc;
+        .invoice-page {
+            background: var(--paper); width: 210mm; min-height: 297mm; padding: 20mm;
+            box-sizing: border-box; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            overflow: hidden;
         }
 
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            border-bottom: 4px solid var(--forest-dark);
-            padding-bottom: 20px;
-            margin-bottom: 40px;
+        /* LOGO JAKO ZNAK WODNY */
+        .watermark {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-10deg);
+            width: 500px; opacity: 0.07; pointer-events: none; z-index: 0;
         }
 
-        .logo h1 {
-            color: var(--forest-dark);
-            margin: 0;
-            font-size: 32px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
+        .header { display: flex; justify-content: space-between; border-bottom: 4px solid var(--forest); padding-bottom: 15px; margin-bottom: 30px; position: relative; z-index: 1; }
+        .logo-text h1 { margin: 0; font-size: 28px; color: var(--forest); letter-spacing: 2px; }
+        
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 30px; position: relative; z-index: 1; }
+        .info-box h4 { border-bottom: 2px solid var(--wood); margin-bottom: 8px; padding-bottom: 3px; color: var(--forest); }
+        .info-box p { margin: 2px 0; font-size: 13px; line-height: 1.4; }
 
-        .logo p { margin: 5px 0; color: var(--forest-green); font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; position: relative; z-index: 1; }
+        th { background: var(--forest); color: white; padding: 10px; font-size: 12px; text-align: left; }
+        td { padding: 10px; border-bottom: 1px solid #ddd; font-size: 13px; }
 
-        .invoice-info { text-align: right; }
-        .invoice-info h2 { margin: 0; color: var(--wood-brown); }
+        .summary-flex { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 20px; position: relative; z-index: 1; }
+        .payment-info { font-size: 13px; background: rgba(255,255,255,0.5); padding: 10px; border-radius: 5px; border: 1px dashed var(--wood); }
+        .total-amount { font-size: 22px; font-weight: bold; color: var(--forest); text-align: right; }
 
-        .client-info {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 50px;
-            margin-bottom: 40px;
-        }
-
-        .info-box h4 {
-            border-bottom: 2px solid var(--accent);
-            margin-bottom: 10px;
-            color: var(--forest-dark);
-            padding-bottom: 5px;
-        }
-
-        /* TABELA POZYCJI */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 30px;
-        }
-
-        th {
-            background: var(--forest-dark);
-            color: white;
-            padding: 12px;
-            text-align: left;
-            text-transform: uppercase;
-            font-size: 13px;
-        }
-
-        td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .total-box {
-            float: right;
-            width: 300px;
-            background: #f1f1f1;
-            padding: 15px;
-            border-radius: 5px;
-        }
-
-        .total-row {
-            display: flex;
-            justify-content: space-between;
-            font-size: 18px;
-            font-weight: bold;
-        }
-
-        /* PODPIS (Twoja Parafka) */
-        .signature-section {
-            margin-top: 120px;
-            clear: both;
-            display: flex;
-            justify-content: flex-end;
-        }
-
-        .signature-wrap {
-            text-align: center;
-            width: 280px;
-        }
-
-        .vance-signature {
-            font-family: 'Brush Script MT', cursive;
-            font-size: 42px;
-            color: #0b1a30;
-            margin-bottom: -15px;
-            transform: rotate(-3deg);
-            /* Styl Twojej pierwszej parafki */
-            border-bottom: 2px solid #000;
-            display: inline-block;
-            padding: 0 20px;
-        }
-
-        .sig-text {
-            font-size: 11px;
-            text-transform: uppercase;
-            margin-top: 10px;
-            color: #555;
-        }
+        .signatures { display: flex; justify-content: space-between; margin-top: 60px; position: relative; z-index: 1; }
+        .sig-box { width: 250px; text-align: center; }
+        .sig-line { border-top: 1px solid #333; margin-top: 40px; font-size: 11px; padding-top: 5px; }
+        
+        /* CZCIONKI PODPISU */
+        .font-style-1 { font-family: 'Brush Script MT', cursive; font-size: 32px; }
+        .font-style-2 { font-family: 'Lucida Handwriting', cursive; font-size: 24px; }
+        .font-style-3 { font-family: 'Courier New', monospace; font-weight: bold; font-size: 24px; text-decoration: underline; }
+        .font-style-4 { font-family: 'Georgia', serif; font-style: italic; font-size: 26px; border-bottom: 2px solid #000; }
 
         @media print {
             .no-print { display: none; }
             body { background: white; padding: 0; }
-            .invoice-paper { box-shadow: none; border: none; width: 100%; }
+            .invoice-page { box-shadow: none; border: none; width: 100%; }
         }
     </style>
 </head>
 <body>
 
 <div class="no-print">
-    <h3 style="margin-top:0; color: var(--forest-green);">🌲 Panel Zarządzania The North Grip Lumber</h3>
+    <h2 style="color:var(--accent); margin-top:0;"> Panel Logistyczny: The North Grip Lumber</h2>
     
-    <div class="controls-grid">
-        <input type="text" id="client_name" placeholder="Dane Klienta">
-        <input type="text" id="inv_number" placeholder="Numer faktury (np. TNGL/2026/01)">
-        <input type="date" id="inv_date">
+    <div class="ctrl-section">
+        <div>
+            <label>Wystawca (Pracownik)</label>
+            <input type="text" id="in_seller_name" placeholder="Imi i Nazwisko" oninput="update()">
+            <input type="text" id="in_seller_tel" placeholder="Nr telefonu" oninput="update()">
+            <input type="text" id="in_seller_adr" placeholder="Adres/Oddzia" oninput="update()">
+        </div>
+        <div>
+            <label>Nabywca (Klient)</label>
+            <input type="text" id="in_client_name" placeholder="Nazwa firmy / Imi" oninput="update()">
+            <input type="text" id="in_client_tel" placeholder="Nr telefonu klienta" oninput="update()">
+            <input type="text" id="in_client_adr" placeholder="Adres klienta" oninput="update()">
+        </div>
+        <div>
+            <label>Ustawienia Faktury</label>
+            <input type="text" id="in_inv_num" placeholder="Nr faktury (np. TNGL/01)" oninput="update()">
+            <select id="in_pay_method" onchange="update()">
+                <option value="Got�wka">Got�wka</option>
+                <option value="Przelew">Przelew</option>
+                <option value="Blik">Blik / Telefon</option>
+            </select>
+            <input type="number" id="in_pay_days" placeholder="Termin (dni)" oninput="update()">
+        </div>
     </div>
 
-    <hr>
-    
-    <div class="controls-grid" style="grid-template-columns: 2fr 1fr 1fr 1fr auto;">
-        <input type="text" id="item_name" placeholder="Nazwa towaru/usługi">
-        <input type="text" id="item_unit" placeholder="Jedn. (np. m3, szt.)">
-        <input type="number" id="item_qty" placeholder="Ilość">
-        <input type="number" id="item_price" placeholder="Cena jedn. $">
+    <label>DODAJ POZYCJ DO LISTY</label>
+    <div class="ctrl-section" style="grid-template-columns: 2fr 1fr 1fr 1fr auto;">
+        <input type="text" id="in_item_name" placeholder="Nazwa towaru">
+        <input type="text" id="in_item_unit" placeholder="Jedn. (np. m3)">
+        <input type="number" id="in_item_qty" placeholder="Ilo">
+        <input type="number" id="in_item_price" placeholder="Cena $">
         <button class="btn btn-add" onclick="addItem()">+ Dodaj</button>
     </div>
 
-    <button class="btn btn-print" onclick="window.print()">Wystaw Fakturę (PDF)</button>
-</div>
-
-<div class="invoice-paper">
-    <div class="header">
-        <div class="logo">
-            <h1>The North Grip Lumber</h1>
-            <p>Premium Wood & Forestry Services</p>
-        </div>
-        <div class="invoice-info">
-            <h2>FAKTURA</h2>
-            <p id="out_inv_num">Numer: [WPISZ NR]</p>
-            <p id="out_inv_date">Data: [WYBIERZ DATĘ]</p>
+    <div class="ctrl-section">
+        <div>
+            <label>Styl Podpisu Wystawcy</label>
+            <select id="in_sig_font" onchange="update()">
+                <option value="font-style-1">Elegancki (D. Vance Style)</option>
+                <option value="font-style-2">Szybki / Bazgro</option>
+                <option value="font-style-3">Maszynowy / Techniczny</option>
+                <option value="font-style-4">Klasyczny / Pi�ro</option>
+            </select>
         </div>
     </div>
 
-    <div class="client-info">
+    <button class="btn btn-print" onclick="window.print()">Generuj PDF / Drukuj Faktur</button>
+</div>
+
+<div class="invoice-page">
+    <img src="https://i.imgur.com/GjN9K8T.png" class="watermark" alt="logo">
+
+    <div class="header">
+        <div class="logo-text">
+            <h1>THE NORTH GRIP LUMBER</h1>
+            <p style="margin:0; font-size:12px; color:var(--wood); font-weight:bold;">PALETO BAY FOREST INDUSTRY</p>
+        </div>
+        <div style="text-align: right">
+            <h2 style="margin:0; color:var(--wood);">FAKTURA</h2>
+            <p id="out_inv_num" style="margin:5px 0;">Nr: [WPISZ]</p>
+            <p id="out_date" style="font-size:12px; margin:0;"></p>
+        </div>
+    </div>
+
+    <div class="info-grid">
         <div class="info-box">
             <h4>SPRZEDAWCA</h4>
-            <strong>Dexter Vance</strong><br>
-            The North Grip Lumber<br>
-            Paleto Bay, Great Ocean Hwy<br>
-            San Andreas
+            <p><strong id="out_seller_name">Dexter Vance</strong></p>
+            <p>The North Grip Lumber</p>
+            <p id="out_seller_adr">Paleto Bay, San Andreas</p>
+            <p id="out_seller_tel">Tel: ---</p>
         </div>
         <div class="info-box">
             <h4>NABYWCA</h4>
-            <div id="out_client">_________________________<br>_________________________</div>
+            <p><strong id="out_client_name">_________________</strong></p>
+            <p id="out_client_adr">Adres: ---</p>
+            <p id="out_client_tel">Tel: ---</p>
         </div>
     </div>
 
@@ -241,94 +159,106 @@
         <thead>
             <tr>
                 <th>Lp.</th>
-                <th>Nazwa towaru / usługi</th>
+                <th>Nazwa towaru / usugi</th>
                 <th>Jedn.</th>
-                <th>Ilość</th>
-                <th>Cena jedn.</th>
-                <th style="text-align: right;">Wartość</th>
+                <th>Ilo</th>
+                <th>Cena $</th>
+                <th style="text-align:right;">Suma $</th>
             </tr>
         </thead>
-        <tbody id="invoice_items">
+        <tbody id="items_table">
             </tbody>
     </table>
 
-    <div class="total-box">
-        <div class="total-row">
-            <span>RAZEM:</span>
-            <span id="grand_total">0.00 $</span>
+    <div class="summary-flex">
+        <div class="payment-info">
+            <strong>Informacje o patnoci:</strong><br>
+            Metoda: <span id="out_pay_method">Got�wka</span><br>
+            Termin: <span id="out_pay_term">Przy odbiorze</span>
+        </div>
+        <div class="total-amount">
+            RAZEM: <span id="out_total">0.00 $</span>
         </div>
     </div>
 
-    <div class="signature-section">
-        <div class="signature-wrap">
-            <div class="vance-signature">D. Vance</div>
-            <div class="sig-text">Podpis wystawcy: Dexter Vance</div>
+    <div class="signatures">
+        <div class="sig-box">
+            <div class="sig-line">Piecz i podpis klienta</div>
+        </div>
+        <div class="sig-box">
+            <div id="out_sig_display" class="font-style-1">D. Vance</div>
+            <div class="sig-line">Wystawi: <span id="out_seller_sig_name">Dexter Vance</span></div>
         </div>
     </div>
 </div>
 
 <script>
     let items = [];
+    document.getElementById('out_date').innerText = "Data wystawienia: " + new Date().toLocaleDateString();
 
-    // Ustawienie domyślnej daty na dziś
-    document.getElementById('inv_date').valueAsDate = new Date();
-    updateHeader();
+    function update() {
+        // Dane sprzedawcy
+        const sName = document.getElementById('in_seller_name').value || "Dexter Vance";
+        document.getElementById('out_seller_name').innerText = sName;
+        document.getElementById('out_seller_sig_name').innerText = sName;
+        document.getElementById('out_seller_tel').innerText = "Tel: " + (document.getElementById('in_seller_tel').value || "---");
+        document.getElementById('out_seller_adr').innerText = document.getElementById('in_seller_adr').value || "Paleto Bay, San Andreas";
 
-    // Słuchacze nagłówka
-    document.getElementById('client_name').addEventListener('input', updateHeader);
-    document.getElementById('inv_number').addEventListener('input', updateHeader);
-    document.getElementById('inv_date').addEventListener('input', updateHeader);
+        // Dane klienta
+        document.getElementById('out_client_name').innerText = document.getElementById('in_client_name').value || "_________________";
+        document.getElementById('out_client_adr').innerText = "Adres: " + (document.getElementById('in_client_adr').value || "---");
+        document.getElementById('out_client_tel').innerText = "Tel: " + (document.getElementById('in_client_tel').value || "---");
 
-    function updateHeader() {
-        document.getElementById('out_client').innerText = document.getElementById('client_name').value || "_________________________";
-        document.getElementById('out_inv_num').innerText = "Numer: " + (document.getElementById('inv_number').value || "[WPISZ NR]");
-        document.getElementById('out_inv_date').innerText = "Data: " + document.getElementById('inv_date').value;
+        // Dane faktury
+        document.getElementById('out_inv_num').innerText = "Nr: " + (document.getElementById('in_inv_num').value || "---");
+        document.getElementById('out_pay_method').innerText = document.getElementById('in_pay_method').value;
+        
+        const days = document.getElementById('in_pay_days').value;
+        document.getElementById('out_pay_term').innerText = days ? days + " dni" : "Przy odbiorze";
+
+        // Podpis
+        const sig = document.getElementById('out_sig_display');
+        sig.innerText = sName.charAt(0) + ". " + sName.split(' ').slice(-1);
+        sig.className = document.getElementById('in_sig_font').value;
     }
 
     function addItem() {
-        const name = document.getElementById('item_name').value;
-        const unit = document.getElementById('item_unit').value;
-        const qty = parseFloat(document.getElementById('item_qty').value);
-        const price = parseFloat(document.getElementById('item_price').value);
+        const name = document.getElementById('in_item_name').value;
+        const unit = document.getElementById('in_item_unit').value || "szt.";
+        const qty = parseFloat(document.getElementById('in_item_qty').value);
+        const price = parseFloat(document.getElementById('in_item_price').value);
 
-        if(!name || !qty || !price) {
-            alert("Wypełnij nazwę, ilość i cenę!");
-            return;
-        }
+        if(!name || isNaN(qty) || isNaN(price)) return;
 
-        const total = qty * price;
-        items.push({ name, unit, qty, price, total });
+        items.push({ name, unit, qty, price, total: qty * price });
         
-        // Czyść pola
-        document.getElementById('item_name').value = '';
-        document.getElementById('item_unit').value = '';
-        document.getElementById('item_qty').value = '';
-        document.getElementById('item_price').value = '';
-
-        renderTable();
+        // Czy pola po dodaniu
+        document.getElementById('in_item_name').value = '';
+        document.getElementById('in_item_qty').value = '';
+        document.getElementById('in_item_price').value = '';
+        
+        render();
     }
 
-    function renderTable() {
-        const tbody = document.getElementById('invoice_items');
-        tbody.innerHTML = '';
+    function render() {
+        const table = document.getElementById('items_table');
+        table.innerHTML = "";
         let grandTotal = 0;
 
         items.forEach((item, index) => {
             grandTotal += item.total;
-            const row = `
+            table.innerHTML += `
                 <tr>
                     <td>${index + 1}</td>
                     <td>${item.name}</td>
-                    <td>${item.unit || '-'}</td>
+                    <td>${item.unit}</td>
                     <td>${item.qty}</td>
-                    <td>${item.price.toFixed(2)} $</td>
-                    <td style="text-align: right; font-weight: bold;">${item.total.toFixed(2)} $</td>
+                    <td>${item.price.toFixed(2)}</td>
+                    <td style="text-align:right; font-weight:bold;">${item.total.toFixed(2)} $</td>
                 </tr>
             `;
-            tbody.innerHTML += row;
         });
-
-        document.getElementById('grand_total').innerText = grandTotal.toFixed(2) + " $";
+        document.getElementById('out_total').innerText = grandTotal.toFixed(2) + " $";
     }
 </script>
 
